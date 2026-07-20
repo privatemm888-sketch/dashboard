@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ҚҚС қайтарилиши BI-панели — MSc BIA WIUT</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F0F4F8;color:#1C2B3A;min-height:100vh}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#1A3558 0%,#1e4976 100%);padding:16px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:4px solid #F0A500;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
+.header h1{font-size:18px;font-weight:700;color:#fff;letter-spacing:0.3px}
+.header p{font-size:11px;color:#A8C4E0;margin-top:3px}
+.header-right{text-align:right}
+.badge{display:inline-block;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);border-radius:4px;padding:3px 10px;font-size:10px;color:#fff;margin-top:4px}
+
+/* FILTERS */
+.filters{background:#fff;border-bottom:1px solid #DDE3EC;padding:11px 28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+.fg{display:flex;align-items:center;gap:7px}
+.fg label{font-size:12px;font-weight:600;color:#4A5568;white-space:nowrap}
+.fg select{font-size:12px;padding:5px 10px;border:1px solid #DDE3EC;border-radius:6px;background:#F8FAFC;color:#1C2B3A;cursor:pointer;transition:border-color .2s}
+.fg select:focus{outline:none;border-color:#1A3558}
+.obs{margin-left:auto;background:#E6F1FB;color:#185FA5;border-radius:20px;padding:4px 14px;font-size:11px;font-weight:600}
+
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px 28px}
+.kpi{background:#fff;border-radius:10px;border:1px solid #DDE3EC;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06);transition:transform .2s,box-shadow .2s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+.kpi-top{height:5px}
+.kpi-body{padding:12px 16px}
+.kpi-label{font-size:10px;color:#718096;text-transform:uppercase;letter-spacing:0.7px;font-weight:600;margin-bottom:5px}
+.kpi-value{font-size:28px;font-weight:800;line-height:1}
+.kpi-trend{font-size:11px;margin-top:2px;font-weight:600}
+.kpi-desc{font-size:10px;color:#718096;margin-top:4px;line-height:1.4}
+
+/* SECTION TITLE */
+.section-title{padding:8px 28px 4px;font-size:12px;font-weight:700;color:#718096;text-transform:uppercase;letter-spacing:1px}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 28px 14px}
+.chart-card{background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.chart-card.full{grid-column:1/-1}
+.chart-card.third{grid-column:span 1}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:0 28px 14px}
+.ct{font-size:13px;font-weight:700;color:#1C2B3A;margin-bottom:2px}
+.cs{font-size:11px;color:#718096;margin-bottom:10px}
+.cw{position:relative;height:240px}
+.cw-sm{position:relative;height:200px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.legend span{display:flex;align-items:center;gap:5px;font-size:10px;color:#4A5568}
+.legend i{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+/* HEATMAP */
+.heatmap-wrap{overflow-x:auto}
+.heatmap-table{width:100%;border-collapse:collapse;font-size:12px}
+.heatmap-table th{padding:8px 10px;text-align:center;font-weight:600;font-size:11px;color:#4A5568;border-bottom:2px solid #E2E8F0}
+.heatmap-table td{padding:8px 10px;text-align:center;border:1px solid #F0F4F8;font-weight:500;font-size:12px;border-radius:4px;transition:opacity .2s}
+.heatmap-table td:first-child{text-align:left;font-weight:600;color:#1C2B3A;background:#fff!important}
+
+/* WHAT-IF */
+.whatif{background:#fff;border-radius:10px;border:2px solid #1A3558;padding:20px 24px;box-shadow:0 2px 10px rgba(26,53,88,0.15);margin:0 28px 14px}
+.wi-title{font-size:15px;font-weight:700;color:#1A3558;margin-bottom:4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wi-badge{background:#F0A500;color:#1A3558;font-size:10px;font-weight:700;border-radius:4px;padding:3px 10px}
+.wi-sub{font-size:11px;color:#718096;margin-bottom:18px}
+.wi-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.slider-section{display:flex;flex-direction:column;gap:12px}
+.sg{background:#F8FAFC;border-radius:8px;padding:12px 14px;border:1px solid #E2E8F0}
+.sg-label{font-size:12px;font-weight:600;color:#4A5568;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.sv{color:#1A3558;font-size:15px;font-weight:700}
+input[type=range]{width:100%;accent-color:#1A3558;cursor:pointer;height:5px}
+.sg-hint{display:flex;justify-content:space-between;font-size:10px;color:#A0AEC0;margin-top:3px}
+.rs-grid{display:flex;flex-direction:column;gap:10px}
+.rc{border-radius:10px;padding:14px 16px;border:1px solid}
+.rc.green{background:#E1F5EE;border-color:#1D9E75}
+.rc.amber{background:#FEF9E7;border-color:#F0A500}
+.rc.red{background:#FCEBEB;border-color:#C0392B}
+.rc-title{font-size:12px;font-weight:700;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px}
+.rr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.rk{font-size:11px;color:#4A5568}
+.rv{font-size:13px;font-weight:700}
+.info-box{background:#F8FAFC;border-radius:8px;padding:12px 14px;border:1px solid #E2E8F0;font-size:11px;color:#4A5568;line-height:1.7}
+.lag-box{background:#EBF5FB;border-radius:8px;padding:10px 14px;border:1px solid #AED6F1;font-size:11px;color:#1C2B3A;line-height:1.6}
+.wi-chart{position:relative;height:190px;margin-top:12px}
+
+footer{background:#1A3558;color:#A8C4E0;text-align:center;padding:12px;font-size:10px;line-height:1.8;margin-top:8px}
+
+@media(max-width:768px){
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .charts-grid,.three-col{grid-template-columns:1fr}
+  .wi-grid{grid-template-columns:1fr}
+  .chart-card.full{grid-column:1}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>ҚҚС қайтарилиш механизмлари ва корхоналар ликвидлиги — Таҳлилий BI-панель</h1>
+    <p>Ўзбекистонда ҚҚС қайтарилиш самарадорлигининг корхоналар пул оқими барқарорлигига таъсири</p>
+  </div>
+  <div class="header-right">
+    <div style="font-size:11px;color:#A8C4E0">MSc Business Intelligence & Analytics · WIUT · Талаба ID: 002110</div>
+    <div style="font-size:11px;color:#A8C4E0">Диссертация тадқиқоти · 2020–2024 · n = 200 кузатув</div>
+    <div class="badge">Жонли · Интерактив · "Нима бўлса" таҳлили · Қарор қабул қилиш тизими</div>
+  </div>
+</div>
+
+<div class="filters">
+  <div class="fg"><label>Йил</label>
+    <select id="fYear" onchange="render()">
+      <option value="all">Барча йиллар (2020–2024)</option>
+      <option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option>
+    </select>
+  </div>
+  <div class="fg"><label>Тармоқ</label>
+    <select id="fSector" onchange="render()">
+      <option value="all">Барча тармоқлар</option>
+      <option value="Agriculture">Қишлоқ хўжалиги</option><option value="Industry">Саноат</option><option value="Trade">Савдо</option><option value="Services">Хизмат кўрсатиш</option>
+    </select>
+  </div>
+  <div class="fg"><label>Кўрсаткич</label>
+    <select id="fMetric" onchange="render()">
+      <option value="cf">Пул оқими</option>
+      <option value="days">Қайтариш кечикиши</option>
+      <option value="cr">Жорий коэффициент</option>
+      <option value="refund">ҚҚС қайтарилиши</option>
+    </select>
+  </div>
+  <div class="obs" id="obsCount">n = 200 кузатув</div>
+</div>
+
+<!-- KPI ROW -->
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-top" style="background:#2D6FA4"></div>
+    <div class="kpi-body">
+      <div class="kpi-label">Умумий корхоналар даромади</div>
+      <div class="kpi-value" id="kRev" style="color:#2D6FA4">81.2 минг</div>
+      <div class="kpi-trend" style="color:#27AE60">▲ +115%</div>
+      <div class="kpi-desc">50 та корхона бўйича жамланган даромад. Давр мобайнида барқарор 2,15 баробар ўсиш.</div>
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-top" style="background:#E07B39"></div>
+    <div class="kpi-body">
+      <div class="kpi-label">Умумий ҚҚС қайтарилиши</div>
+      <div class="kpi-value" id="kVAT" style="color:#E07B39">30.8 минг</div>
+      <div class="kpi-trend" style="color:#27AE60">▲ +366%</div>
+      <div class="kpi-desc">Қайтариш ҳажми даромаддан 4,7 баробар тезроқ ўсди — солиқ босими ортаётганини кўрсатади.</div>
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-top" style="background:#C0392B"></div>
+    <div class="kpi-body">
+      <div class="kpi-label">Ўртача қайтариш муддати</div>
+      <div class="kpi-value" id="kDays" style="color:#C0392B">62.9</div>
+      <div class="kpi-trend" style="color:#C0392B">⚠ меъёрдан юқори</div>
+      <div class="kpi-desc">Саноатда ўртача 81 кун. Ҳар қўшимча кун → −10,4 млн сўм пул оқими.</div>
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-top" style="background:#27AE60"></div>
+    <div class="kpi-body">
+      <div class="kpi-label">Ўртача корхона пул оқими</div>
+      <div class="kpi-value" id="kCF" style="color:#C0392B">−446</div>
+      <div class="kpi-trend" style="color:#27AE60">▲ яхшиланмоқда</div>
+      <div class="kpi-desc">Манфий пул оқими қайтариш кечикишидан келиб чиқадиган ликвидлик чекловларини тасдиқлайди.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-title">Даромад ва ҚҚС динамикаси</div>
+<div class="charts-grid">
+  <div class="chart-card">
+    <div class="ct">Корхоналар даромади ва ҚҚС тенденциялари (2020–2024)</div>
+    <div class="cs">Умумий корхоналар даромади, ҚҚС қайтарилиши ҳажми ва манфий ҚҚС қолдиқлари</div>
+    <div class="legend">
+      <span><i style="background:#2D6FA4"></i>Корхоналар даромади</span>
+      <span><i style="background:#27AE60"></i>ҚҚС қайтарилиши</span>
+      <span><i style="background:#C0392B;border:1px dashed #C0392B"></i>Манфий ҚҚС қолдиқлари</span>
+    </div>
+    <div class="cw"><canvas id="c1"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="ct">ҚҚС қайтарилиши ва манфий қолдиқлар — Солиқ босими</div>
+    <div class="cs">Қайтариш мажбуриятлари ва амалдаги тўловлар ўртасидаги ортиб бораётган фарқ</div>
+    <div class="cw"><canvas id="c2"></canvas></div>
+  </div>
+</div>
+
+<div class="section-title">Корхоналар ликвидлигини таҳлили</div>
+<div class="charts-grid">
+  <div class="chart-card">
+    <div class="ct">Қайтариш кечикиши ва корхона пул оқими</div>
+    <div class="cs">Асосий гипотеза: узоқроқ қайтариш кечикиши → пастроқ ликвидлик · β = −10.39 · r = −0.723 · p &lt; 0.001</div>
+    <div class="legend" id="leg3">
+      <span><i style="background:#1D9E75"></i>Қишлоқ хўжалиги</span>
+      <span><i style="background:#2D6FA4"></i>Саноат</span>
+      <span><i style="background:#C0392B"></i>Савдо</span>
+      <span><i style="background:#E07B39"></i>Хизмат кўрсатиш</span>
+      <span><i style="background:#1A3558;height:3px;margin-top:4px"></i>Регрессия</span>
+    </div>
+    <div class="cw"><canvas id="c3"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="ct">Тармоқлар бўйича ўртача пул оқими</div>
+    <div class="cs">Ўртача операцион пул оқими (млн сўм) — паст қиймат = кучлироқ ликвидлик босими</div>
+    <div class="cw"><canvas id="c4"></canvas></div>
+  </div>
+</div>
+
+<div class="three-col">
+  <div class="chart-card">
+    <div class="ct">Тармоқ ва йил бўйича қайтариш кечикиши</div>
+    <div class="cs">Ўртача қайта ишлаш кунлари — Саноатда энг узоқ кечикиш кузатилади</div>
+    <div class="cw-sm"><canvas id="c5"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="ct">Тармоқлар бўйича ликвидлик коэффициентлари</div>
+    <div class="cs">Жорий ва тезкор коэффициент — меъёр 1,5</div>
+    <div class="cw-sm"><canvas id="c6"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="ct">Қайтариш қамрови коэффициенти тенденцияси</div>
+    <div class="cs">Манфий қолдиқдан қайтарилган ҚҚС фоизи — 28,7% → 75,9%</div>
+    <div class="cw-sm"><canvas id="c7"></canvas></div>
+  </div>
+</div>
+
+<div class="section-title">Тармоқлар бўйича иссиқлик харитаси — Ўртача қайтариш кунлари</div>
+<div style="padding:0 28px 14px">
+  <div class="chart-card">
+    <div class="ct">Тармоқ ва йил бўйича ҚҚС қайтариш муддати</div>
+    <div class="cs">Саноатда энг узоқ кечикиш — энг юқори ликвидлик хавфи</div>
+    <div class="heatmap-wrap" id="heatmapWrap"></div>
+  </div>
+</div>
+
+<!-- WHAT-IF CALCULATOR -->
+<div class="whatif">
+  <div class="wi-title">
+    🎯 "Нима бўлса" таҳлили — Ликвидлик стресс-тести
+    <span class="wi-badge">Қарор қабул қилиш тизими</span>
+  </div>
+  <div class="wi-sub">ҚҚС қайтариш муддати ўзгариши корхона ликвидлигига қандай таъсир қилишини моделлаштиринг. Реал вақтда турли сценарийларни кўриш учун сурғичларни суринг.</div>
+
+  <div class="wi-grid">
+    <div class="slider-section">
+      <div class="sg">
+        <div class="sg-label"><span>ҚҚС қайтариш муддати</span><span class="sv" id="daysVal">62 кун</span></div>
+        <input type="range" id="slDays" min="15" max="120" value="62" oninput="updateWhatif()">
+        <div class="sg-hint"><span>15 кун (энг яхши ҳолат)</span><span>120 кун (энг ёмон ҳолат)</span></div>
+      </div>
+      <div class="sg">
+        <div class="sg-label"><span>Йиллик айланма</span><span class="sv" id="turnoverVal">4 821 млн сўм</span></div>
+        <input type="range" id="slTurnover" min="500" max="15000" value="4821" step="100" oninput="updateWhatif()">
+        <div class="sg-hint"><span>500 (кичик корхона)</span><span>15 000 (йирик корхона)</span></div>
+      </div>
+      <div class="sg">
+        <div class="sg-label"><span>Тармоқ</span></div>
+        <select id="slSector" onchange="updateWhatif()" style="width:100%;font-size:12px;padding:7px;border:1px solid #DDE3EC;border-radius:6px;background:#fff;margin-top:4px">
+          <option value="industry">Саноат (энг юқори хавф)</option>
+          <option value="agriculture">Қишлоқ хўжалиги</option>
+          <option value="trade">Савдо</option>
+          <option value="services" selected>Хизмат кўрсатиш (энг паст хавф)</option>
+        </select>
+      </div>
+      <div class="wi-chart"><canvas id="cWI"></canvas></div>
+    </div>
+
+    <div class="rs-grid">
+      <div id="riskCard" class="rc green">
+        <div class="rc-title" id="riskTitle">🟢 Яшил зона — Паст ликвидлик хавфи</div>
+        <div class="rr"><span class="rk">Башоратланган пул оқими</span><span class="rv" id="rCF">−112.5 млн сўм</span></div>
+        <div class="rr"><span class="rk">Башоратланган жорий коэффициент</span><span class="rv" id="rCR">1.42</span></div>
+        <div class="rr"><span class="rk">Тезкор коэффициент (тахминий)</span><span class="rv" id="rQR">1.16</span></div>
+        <div class="rr"><span class="rk">Музлатилган ҚҚС / Пул оқими</span><span class="rv" id="rFrozen">18.3%</span></div>
+        <div class="rr"><span class="rk">Хавф эҳтимоли балли</span><span class="rv" id="rScore">0.21</span></div>
+      </div>
+
+      <div class="info-box">
+        <strong style="color:#1A3558">Регрессия модели (OLS, n=200):</strong><br>
+        Пул оқими = 207.34 − 10.39 × Кунлар + 0.031 × Айланма + Тармоқ таъсири<br><br>
+        <strong style="color:#1A3558">Хавф зонаси таснифи (DAX мантиқи):</strong><br>
+        🟢 Яшил: кечикиш &lt; 45 кун, ПО &gt; 0 → Стандарт назорат<br>
+        🟡 Сариқ: кечикиш 45–75 кун, ПО −100 дан 0 гача → Ликвидлик заҳирасини ошириш<br>
+        🔴 Қизил: кечикиш &gt; 75 кун, ПО &lt; −100 млн → Кредит линиясини ишга тушириш<br><br>
+        <strong style="color:#1A3558">Сиёсат бўйича хулоса:</strong><br>
+        Ҳар +10 кун кечикиш → −103,9 млн сўм пул оқимига таъсир<br>
+        Саноатда кечикишни 81→60 кунгача қисқартириш ҳар бир корхона учун йилига ~218 млн сўм тежайди
+      </div>
+
+      <div class="lag-box">
+        <strong>Кечикиш таъсири таҳлили (4.6.4-бўлим):</strong><br>
+        Максимал ликвидлик зарбаси t даврида эмас, t+1 даврида юзага келади:<br>
+        β(t) = −10.39 &nbsp;|&nbsp; β(t−1) = −12.14 &nbsp;|&nbsp; β(t−2) = −8.73<br>
+        Корхоналар қисқа муддатли кечикишларни заҳиралар ҳисобига қоплайди; тўлиқ таъсир 1 йилдан кейин намоён бўлади.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI ASSISTANT -->
+<div class="whatif" style="border-color:#1D9E75">
+  <div class="wi-title">
+    🤖 AI ёрдамчиси — Корхона маълумотларини сўраш
+    <span class="wi-badge" style="background:#1D9E75;color:#fff">Тадқиқот маълумотлари асосида</span>
+  </div>
+  <div class="wi-sub">Тадқиқот намунасидаги 100 та аноним корхона ёзуви (E-код) бўйича тезкор маълумот олинг, ёки Claude AI'дан <strong>исталган</strong> саволингизни сўранг — масалан: <em>"IND-05 ҳақида маълумот бер"</em>, <em>"ушбу тадқиқотнинг амалий аҳамияти нимада?"</em>, <em>"регрессия модели қандай ишлайди?"</em>.</div>
+
+  <div class="wi-grid">
+    <div class="slider-section">
+      <div class="sg">
+        <div class="sg-label"><span>Корхонани танланг</span></div>
+        <select id="aiCompanySelect" style="width:100%;font-size:12px;padding:7px;border:1px solid #DDE3EC;border-radius:6px;background:#fff;margin-top:4px"></select>
+        <button onclick="aiLookupCompany()" style="margin-top:10px;width:100%;background:#1D9E75;color:#fff;border:none;border-radius:6px;padding:9px;font-size:12px;font-weight:700;cursor:pointer">Маълумотни кўрсатиш</button>
+      </div>
+      <div class="sg">
+        <div class="sg-label"><span>Эркин савол</span></div>
+        <input type="text" id="aiQuestionInput" placeholder="Масалан: энг ёмон тармоқ қайси?" style="width:100%;font-size:12px;padding:8px 10px;border:1px solid #DDE3EC;border-radius:6px;margin-top:4px" onkeydown="if(event.key==='Enter')aiAskQuestion()">
+        <button onclick="aiAskQuestion()" style="margin-top:10px;width:100%;background:#1A3558;color:#fff;border:none;border-radius:6px;padding:9px;font-size:12px;font-weight:700;cursor:pointer">AI'дан сўраш</button>
+      </div>
+    </div>
+
+    <div class="rs-grid">
+      <div id="aiAnswerCard" class="info-box" style="min-height:160px;font-size:12px;line-height:1.8">
+        👋 Салом! Мендан корхона коди (масалан <strong>TRD-12</strong>) ёки тармоқ бўйича савол сўранг — мисоллар юқорида келтирилган. Жавобни шу ерда кўрасиз.
+      </div>
+      <div class="lag-box" style="font-size:10px">
+        ℹ️ Корхона коди бўйича қидирув (масалан TRD-12) — локал, тезкор ва бепул. Эркин саволлар эса хавфсиз Cloudflare Worker орқали Claude AI'га юборилади (интернет алоқаси талаб қилинади).
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Манба: Ўзбекистон Республикаси Давлат солиқ қўмитаси ва аноним корхоналар маълумотлар базаси (E001–E050, n=200, 2021–2024)<br>
+  Pearson r = −0.723 &nbsp;·&nbsp; R² = 0.523 &nbsp;·&nbsp; β = −10.39 млн сўм/кун &nbsp;·&nbsp; p &lt; 0.001 &nbsp;·&nbsp; Hausman тести: χ²=4.23, p=0.238<br>
+  MSc Business Intelligence & Analytics — Магистрлик диссертацияси · Westminster International University in Tashkent · 2024–2025
+</footer>
+
+<script>
+const COLORS={Agriculture:'#1D9E75',Industry:'#2D6FA4',Trade:'#C0392B',Services:'#E07B39'};
+const SECTORS=['Agriculture','Industry','Trade','Services'];
+const YEARS=[2020,2021,2022,2023,2024];
+
+const STATS={
+  Agriculture:{n:63,cf:-474.1,days:67.3,cr:1.37,qr:1.12,refund:168},
+  Industry:   {n:50,cf:-673.7,days:81.0,cr:1.35,qr:1.10,refund:142},
+  Trade:      {n:46,cf:-337.1,days:53.9,cr:1.34,qr:1.09,refund:148},
+  Services:   {n:41,cf:-249.2,days:44.4,cr:1.31,qr:1.07,refund:164},
+  all:        {n:200,cf:-446,days:62.9,cr:1.35,qr:1.10,refund:154}
+};
+
+const DELAYS={
+  Agriculture:[58.2,72.1,65.4,69.8,70.9],
+  Industry:   [74.3,83.2,85.6,80.1,82.0],
+  Trade:      [37.4,51.2,57.8,58.4,64.6],
+  Services:   [36.1,43.8,40.2,42.1,60.0]
+};
+
+const SCATTER={
+  Agriculture:{days:[57,45,61,49,57,46,49,37,66,49,100,64,42,81,73,39,67,76,94,55,41,84,93,34,62],cf:[-646,-193,-784,-309,-921,-520,-275,-920,-185,-410,-522,-1139,-436,-265,-323,-771,-814,-213,-651,-172,-927,-742,-712,-675,-377]},
+  Industry:   {days:[50,95,44,71,46,70,80,70,85,110,99,117,82,118,85,87,97,118,50,73,63,76,100,85,87],cf:[-679,-315,-197,-430,-801,-678,-900,-449,-531,-755,-475,-1511,-761,-1008,-626,-1136,-810,-694,-539,-1134,-534,-457,-607,-763,-1136]},
+  Trade:      {days:[25,41,53,60,29,30,32,64,59,87,85,34,74,77,54,36,70,85,39,45,88,33,36,70,37],cf:[-95,-180,-244,-339,-157,-323,-145,-504,-277,-394,-771,-141,-392,-464,-214,-197,-483,-362,-409,-245,-1114,-59,-580,-697,-746]},
+  Services:   {days:[39,45,36,59,62,33,23,69,56,55,62,34,20,27,49,40,53,21,48,68,41,56,63,20,70],cf:[-398,-400,-238,-509,-388,-160,-394,-363,-394,-893,-325,-176,-145,-203,-41,-209,-84,-53,-351,-686,-261,-441,-373,82,-131]}
+};
+
+const REV=[14200,15800,18500,21300,24600];
+const MACRO_REFUND=[2112.5,7807.3,9839.0,11503.8,12608.7];
+const MACRO_NEG=[7359.5,10248.7,13798.0,15496.7,16621.6];
+const COVERAGE=[28.7,76.2,71.3,74.2,75.9];
+
+// --- Ўзбекча номлар мэппинги (иш логикаси инглизча калитлар билан ишлайди) ---
+const SECTOR_UZ={Agriculture:'Қишлоқ хўжалиги',Industry:'Саноат',Trade:'Савдо',Services:'Хизмат кўрсатиш'};
+const SECTOR_CODE={Agriculture:'AGR',Industry:'IND',Trade:'TRD',Services:'SRV'};
+
+// --- AI ёрдамчиси учун аноним "корхоналар" рўйхатини SCATTER маълумотидан қуриш ---
+const COMPANIES=[];
+SECTORS.forEach(s=>{
+  SCATTER[s].days.forEach((days,i)=>{
+    const cf=SCATTER[s].cf[i];
+    COMPANIES.push({id:`${SECTOR_CODE[s]}-${String(i+1).padStart(2,'0')}`,sector:s,days,cf});
+  });
+});
+
+function riskZoneOf(days,cf){
+  if(days>75&&cf<-100)return{emoji:'🔴',label:'Қизил зона — юқори хавф'};
+  if(days>45||cf<0)return{emoji:'🟡',label:'Сариқ зона — ўртача хавф'};
+  return{emoji:'🟢',label:'Яшил зона — паст хавф'};
+}
+
+function populateAiSelect(){
+  const sel=document.getElementById('aiCompanySelect');
+  sel.innerHTML=COMPANIES.map(c=>`<option value="${c.id}">${c.id} — ${SECTOR_UZ[c.sector]}</option>`).join('');
+}
+
+function aiLookupCompany(id){
+  const code=id||document.getElementById('aiCompanySelect').value;
+  const c=COMPANIES.find(x=>x.id===code);
+  const card=document.getElementById('aiAnswerCard');
+  if(!c){card.innerHTML='Кечирасиз, бу код тадқиқот намунасида топилмади.';return;}
+  const rz=riskZoneOf(c.days,c.cf);
+  card.innerHTML=`
+    <strong style="color:#1A3558;font-size:13px">${c.id} — ${SECTOR_UZ[c.sector]}</strong><br><br>
+    📅 Қайтариш кечикиши: <strong>${c.days} кун</strong><br>
+    💰 Пул оқими: <strong>${c.cf<0?'−':''}${Math.abs(c.cf)} млн сўм</strong><br>
+    ${rz.emoji} Хавф даражаси: <strong>${rz.label}</strong><br><br>
+    <span style="color:#718096">Изоҳ: ушбу корхонанинг қайтариш муддати ${c.days>62.9?'ўртача кўрсаткичдан (62,9 кун) юқори':'ўртача кўрсаткичдан (62,9 кун) паст'} бўлиб, бу ${c.cf<0?'манфий пул оқимига мос келади':'нисбатан барқарор ликвидликка ишора қилади'}.</span>`;
+}
+
+// ⚠️ Cloudflare Worker'ni joylashtirgandan so'ng, quyidagi manzilni o'zingiznikiga almashtiring:
+const AI_WORKER_URL = "https://broken-dream-1e81.privatemm888.workers.dev";
+
+async function aiAskQuestion(){
+  const qRaw=document.getElementById('aiQuestionInput').value.trim();
+  const card=document.getElementById('aiAnswerCard');
+  if(!qRaw){card.innerHTML='Илтимос, савол ёзинг.';return;}
+
+  // Компания коди киритилган бўлса — тезкор локал жавоб (AI'га мурожаат қилмасдан)
+  const codeMatch=qRaw.toUpperCase().match(/([A-Z]{3})[\s-]?(\d{1,2})/);
+  if(codeMatch){
+    const code=`${codeMatch[1]}-${codeMatch[2].padStart(2,'0')}`;
+    if(COMPANIES.find(c=>c.id===code)){aiLookupCompany(code);return;}
+  }
+
+  card.innerHTML='⏳ AI жавоб тайёрламоқда...';
+
+  if(AI_WORKER_URL.includes('YOUR-WORKER-NAME')){
+    card.innerHTML='⚠️ AI ёрдамчиси ҳали созланмаган. Илтимос, Cloudflare Worker манзилини <code>AI_WORKER_URL</code> ўзгарувчисига қўйинг (қўлланмага қаранг).';
+    return;
+  }
+
+  try{
+    const resp=await fetch(AI_WORKER_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:qRaw})
+    });
+    const data=await resp.json();
+    if(data.error){
+      card.innerHTML='❌ Хатолик: '+data.error;
+      return;
+    }
+    card.innerHTML='🤖 '+data.answer.replace(/\n/g,'<br>');
+  }catch(e){
+    card.innerHTML='❌ Серверга уланишда хатолик юз берди. Интернет алоқасини текширинг ёки бироздан сўнг қайта уриниб кўринг.';
+  }
+}
+
+let charts={};
+let wiChart=null;
+
+function d(){Object.values(charts).forEach(c=>c&&c.destroy());charts={};}
+
+function heatColor(val){
+  if(val<45)return{bg:'#E1F5EE',color:'#085041'};
+  if(val<60)return{bg:'#FEF9E7',color:'#633806'};
+  if(val<75)return{bg:'#FAEEDA',color:'#7D4A00'};
+  return{bg:'#FCEBEB',color:'#791F1F'};
+}
+
+function buildHeatmap(sF){
+  const sectors=sF==='all'?SECTORS:[sF];
+  let html='<table class="heatmap-table"><thead><tr><th style="text-align:left">Тармоқ / Йил</th>';
+  YEARS.forEach(y=>{html+=`<th>${y}</th>`;});
+  html+='<th>Ўртача</th></tr></thead><tbody>';
+  sectors.forEach(s=>{
+    html+=`<tr><td>${SECTOR_UZ[s]}</td>`;
+    let sum=0;
+    DELAYS[s].forEach(v=>{
+      const c=heatColor(v);
+      html+=`<td style="background:${c.bg};color:${c.color}">${v}к</td>`;
+      sum+=v;
+    });
+    const avg=(sum/5).toFixed(1);
+    const ac=heatColor(+avg);
+    html+=`<td style="background:${ac.bg};color:${ac.color};font-weight:700">${avg}к</td>`;
+    html+='</tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('heatmapWrap').innerHTML=html;
+}
+
+function render(){
+  d();
+  const yF=document.getElementById('fYear').value;
+  const sF=document.getElementById('fSector').value;
+  const mF=document.getElementById('fMetric').value;
+  const st=STATS[sF]||STATS['all'];
+
+  document.getElementById('kDays').textContent=st.days.toFixed(1);
+  document.getElementById('kCF').textContent=(st.cf<0?'−':'')+Math.abs(Math.round(st.cf));
+  document.getElementById('obsCount').textContent='n = '+st.n+' кузатув';
+
+  const activeSectors=sF==='all'?SECTORS:[sF];
+  const activeLabels=activeSectors.map(s=>SECTOR_UZ[s]);
+
+  // C1: Revenue & VAT trends
+  const xl=yF==='all'?YEARS:[+yF];
+  const ri=yF==='all'?[0,1,2,3,4]:[YEARS.indexOf(+yF)];
+  charts.c1=new Chart(document.getElementById('c1'),{type:'line',data:{labels:xl,datasets:[
+    {label:'Корхоналар даромади',data:ri.map(i=>REV[i]),borderColor:'#2D6FA4',backgroundColor:'#2D6FA422',fill:true,tension:0.3,borderWidth:2,pointRadius:4},
+    {label:'ҚҚС қайтарилиши',data:ri.map(i=>MACRO_REFUND[i]),borderColor:'#27AE60',backgroundColor:'#27AE6011',fill:true,tension:0.3,borderWidth:2,pointRadius:4},
+    {label:'Манфий қолдиқ',data:ri.map(i=>MACRO_NEG[i]),borderColor:'#C0392B',borderWidth:2,pointRadius:4,borderDash:[5,3],fill:false,tension:0.3}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{title:{display:true,text:'млн/млрд сўм',font:{size:10}}}}}});
+
+  // C2: Bar refund vs neg
+  charts.c2=new Chart(document.getElementById('c2'),{type:'bar',data:{labels:xl,datasets:[
+    {label:'ҚҚС қайтарилди',data:ri.map(i=>MACRO_REFUND[i]),backgroundColor:'#27AE6099',borderColor:'#27AE60',borderWidth:1},
+    {label:'Манфий қолдиқ',data:ri.map(i=>MACRO_NEG[i]),backgroundColor:'#C0392B66',borderColor:'#C0392B',borderWidth:1}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{title:{display:true,text:'млрд сўм',font:{size:10}}}}}});
+
+  // C3: Scatter
+  const scDS=activeSectors.map(s=>({label:SECTOR_UZ[s],type:'scatter',data:SCATTER[s].days.map((x,i)=>({x,y:SCATTER[s].cf[i]})),backgroundColor:COLORS[s]+'88',borderColor:COLORS[s],pointRadius:3.5}));
+  scDS.push({label:'Регрессия',type:'line',data:[{x:15,y:Math.round(207.34-10.39*15)},{x:120,y:Math.round(207.34-10.39*120)}],borderColor:'#1A3558',borderWidth:2,borderDash:[6,3],pointRadius:0,fill:false});
+  charts.c3=new Chart(document.getElementById('c3'),{type:'scatter',data:{datasets:scDS},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Қайтариш кечикиши (кун)',font:{size:10}},min:10,max:130},y:{title:{display:true,text:'Пул оқими (млн сўм)',font:{size:10}},min:-1600,max:300}}}});
+
+  // C4: Bar cash flow by sector
+  const mMap={cf:'cf',days:'days',cr:'cr',refund:'refund'};
+  const mLabel={cf:'Пул оқими (млн сўм)',days:'Ўртача кечикиш (кун)',cr:'Жорий коэффициент',refund:'ҚҚС қайтарилиши (млн сўм)'};
+  charts.c4=new Chart(document.getElementById('c4'),{type:'bar',data:{labels:activeLabels,datasets:[{label:mLabel[mF],data:activeSectors.map(s=>+STATS[s][mMap[mF]].toFixed(1)),backgroundColor:activeSectors.map(s=>COLORS[s]+'CC'),borderColor:activeSectors.map(s=>COLORS[s]),borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:mLabel[mF],font:{size:10}}}}}});
+
+  // C5: Delay heatmap bar
+  const delDS=activeSectors.map(s=>({label:SECTOR_UZ[s],data:yF==='all'?DELAYS[s]:[DELAYS[s][YEARS.indexOf(+yF)]],backgroundColor:COLORS[s]+'BB',borderColor:COLORS[s],borderWidth:1}));
+  charts.c5=new Chart(document.getElementById('c5'),{type:'bar',data:{labels:yF==='all'?YEARS:[yF],datasets:delDS},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:8,font:{size:9}}}},scales:{y:{title:{display:true,text:'Кунлар',font:{size:9}},min:0,max:110}}}});
+
+  // C6: Liquidity ratios
+  charts.c6=new Chart(document.getElementById('c6'),{type:'bar',data:{labels:activeLabels,datasets:[
+    {label:'Жорий коэффициент',data:activeSectors.map(s=>STATS[s].cr),backgroundColor:'#2D6FA4BB',borderColor:'#2D6FA4',borderWidth:1},
+    {label:'Тезкор коэффициент',data:activeSectors.map(s=>STATS[s].qr),backgroundColor:'#27AE60BB',borderColor:'#27AE60',borderWidth:1},
+    {label:'Меъёр (1.5)',data:activeSectors.map(()=>1.5),backgroundColor:'transparent',borderColor:'#C0392B',borderWidth:1.5,borderDash:[4,4],type:'line',pointRadius:0}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:8,font:{size:9}}}},scales:{y:{min:0,max:2,title:{display:true,text:'Коэффициент',font:{size:9}}}}}});
+
+  // C7: Coverage ratio
+  charts.c7=new Chart(document.getElementById('c7'),{type:'line',data:{labels:yF==='all'?YEARS:[+yF],datasets:[{label:'Қамров коэффициенти (%)',data:yF==='all'?COVERAGE:[COVERAGE[YEARS.indexOf(+yF)]],borderColor:'#1A3558',backgroundColor:'#1A355822',fill:true,tension:0.3,borderWidth:2,pointRadius:5,pointBackgroundColor:COVERAGE.map(v=>v<50?'#C0392B':v<70?'#F0A500':'#27AE60')}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,title:{display:true,text:'Қамров (%)',font:{size:9}},ticks:{callback:v=>v+'%'}}}}});
+
+  buildHeatmap(sF);
+  updateWhatif();
+}
+
+function updateWhatif(){
+  const days=+document.getElementById('slDays').value;
+  const turnover=+document.getElementById('slTurnover').value;
+  const sector=document.getElementById('slSector').value;
+
+  document.getElementById('daysVal').textContent=days+' кун';
+  document.getElementById('turnoverVal').textContent=turnover.toLocaleString()+' млн сўм';
+
+  const se={industry:0,agriculture:87.4,trade:124.6,services:198.3};
+  const cf=207.34-10.39*days+0.031*turnover+(se[sector]||0);
+  const cr=Math.max(0.5,1.35+(62.9-days)*0.008+(turnover-4821)*0.00002);
+  const qr=cr*0.815;
+  const frozenRatio=cf<0?Math.min(99,Math.abs(cf*0.183/cf)*100):0;
+  const riskScore=Math.max(0,Math.min(1,0.021*days-0.000008*turnover+0.1));
+
+  document.getElementById('rCF').textContent=(cf<0?'−':'')+Math.abs(cf).toFixed(1)+' млн сўм';
+  document.getElementById('rCR').textContent=cr.toFixed(2);
+  document.getElementById('rQR').textContent=qr.toFixed(2);
+  document.getElementById('rFrozen').textContent=frozenRatio.toFixed(1)+'%';
+  document.getElementById('rScore').textContent=riskScore.toFixed(2);
+
+  const card=document.getElementById('riskCard');
+  const title=document.getElementById('riskTitle');
+  card.className='rc';
+  if(days>75&&cf<-100){card.classList.add('red');title.textContent='🔴 Қизил зона — Юқори ликвидлик хавфи';}
+  else if(days>45||cf<0){card.classList.add('amber');title.textContent='🟡 Сариқ зона — Ўртача хавф';}
+  else{card.classList.add('green');title.textContent='🟢 Яшил зона — Паст хавф';}
+
+  const dayRange=Array.from({length:12},(_,i)=>10+i*10);
+  const cfRange=dayRange.map(d=>207.34-10.39*d+0.031*turnover+(se[sector]||0));
+  const curIdx=dayRange.reduce((best,d,i)=>Math.abs(d-days)<Math.abs(dayRange[best]-days)?i:best,0);
+
+  if(wiChart)wiChart.destroy();
+  wiChart=new Chart(document.getElementById('cWI'),{type:'line',data:{labels:dayRange,datasets:[
+    {label:'Башоратланган пул оқими',data:cfRange,borderColor:'#2D6FA4',backgroundColor:'#2D6FA422',fill:true,tension:0.3,borderWidth:2,pointRadius:dayRange.map((_,i)=>i===curIdx?8:3),pointBackgroundColor:dayRange.map((_,i)=>i===curIdx?'#F0A500':'#2D6FA4')},
+    {label:'Критик чегара (−100)',data:dayRange.map(()=>-100),borderColor:'#C0392B',borderWidth:1.5,borderDash:[5,3],pointRadius:0,fill:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:8,font:{size:9}}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(0)} млн сўм`}}},scales:{x:{title:{display:true,text:'Қайта ишлаш кунлари',font:{size:9}}},y:{title:{display:true,text:'Пул оқими (млн сўм)',font:{size:9}},min:-1400,max:500}}}});
+}
+
+populateAiSelect();
+render();
+</script>
+</body>
+</html>
